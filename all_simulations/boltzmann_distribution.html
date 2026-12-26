@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dynamic Boltzmann distribution</title>
+<link rel="stylesheet" href="common_formatting.css">
+</head>
+<body class="simulation">
+<h2>Dynamic Boltzmann distribution</h2>
+<svg viewBox="0 0 560 490" aria-label="Twenty energy levels with twenty particles and theoretical Boltzmann populations"><g id="histogram" fill="#ddd"></g><g id="levels" stroke="#777" stroke-width="1.2"></g><g id="labels" fill="#333" font-size="17" text-anchor="end"></g><g id="particles" fill="black"></g><path d="M42 474 V24 M37 32 L42 24 L47 32" fill="none" stroke="black" stroke-width="1.5"/><text x="24" y="245" transform="rotate(-90 24 245)" text-anchor="middle" font-size="20">Energy</text></svg><div class="legend"><span><i class="swatch"></i>Boltzmann distribution</span><span><i class="dot"></i>Instantaneous population</span></div><label class="label" for="temp"><span>Temperature, kT/ΔE</span><output id="value">0.00</output></label><input id="temp" type="range" min="0" max="20" step="0.05" value="0"><div class="marks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div><div class="buttons"><button id="pause" class="primary">Pause</button></div>
+<script src="boltzmann_distribution.js"></script>
+</body>
+</html>
