@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advection — atomic motion</title>
+<link rel="stylesheet" href="common_formatting.css">
+</head>
+<body class="simulation">
+<h2>Advection</h2>
+<svg viewBox="0 0 584 365" aria-label="Atoms move randomly through an insulated channel, with net motion from left to right">
+  <defs>
+    <pattern id="dots" width="16" height="12" patternUnits="userSpaceOnUse">
+      <rect width="16" height="12" fill="white"/>
+      <circle cx="3" cy="3" r=".9" fill="black"/>
+      <circle cx="11" cy="9" r=".9" fill="black"/>
+    </pattern>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="white"/>
+      <path d="M-2 2L2-2 M0 9L9 0 M7 11L11 7" stroke="#333" stroke-width=".975"/>
+    </pattern>
+    <clipPath id="channel"><rect x="1" y="130" width="582" height="106"/></clipPath>
+  </defs>
+  <rect x=".5" y=".5" width="583" height="364" fill="url(#dots)" stroke="#000"/>
+  <rect x=".5" y="98.5" width="583" height="30" fill="url(#hatch)" stroke="#000"/>
+  <rect x=".5" y="128.5" width="583" height="108" fill="#ffd578" stroke="#000"/>
+  <rect x=".5" y="237.5" width="583" height="30" fill="url(#hatch)" stroke="#000"/>
+  <g id="atoms" clip-path="url(#channel)"></g>
+</svg>
+<label class="label" for="drift"><span>Drift velocity</span><output id="drift-value">43</output></label>
+<input id="drift" type="range" min="0" max="100" step="1" value="43">
+<label class="label" for="thermal"><span>Random-motion velocity</span><output id="thermal-value">68</output></label>
+<input id="thermal" type="range" min="0" max="150" step="1" value="68">
+<div class="buttons"><button id="pause" class="primary">Pause</button><button id="reset">Reset</button></div>
+<script src="advection_atoms.js"></script>
+</body>
+</html>
