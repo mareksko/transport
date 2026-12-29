@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QMHO_thermal_energy</title>
+  <link rel="stylesheet" href="derivation.css">
+  <script src="mathjax-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+<header>
+Transport in Materials — Quantum Statistical Mechanics
+</header>
+<h1 id="quantum-mechanical-oscillator-thermal-energy">Quantum mechanical
+oscillator: thermal energy</h1>
+<p>Consider a one-dimensional quantum mechanical harmonic oscillator
+with natural angular frequency <span
+class="math inline">\(\omega_0\)</span> in thermal equilibrium with a
+heat bath at temperature <span class="math inline">\(T\)</span>.</p>
+<h2 id="probability-of-occupying-an-energy-state">1. Probability of
+occupying an energy state</h2>
+<p>The discrete energy eigenvalues of the quantum harmonic oscillator
+are given by</p>
+<p><span class="math display">\[
+E_n = \left(n + \frac{1}{2}\right)\hbar\omega_0, \qquad n = 0, 1, 2,
+\dots \tag{1}
+\]</span></p>
+<p>In thermal equilibrium at temperature <span
+class="math inline">\(T\)</span>, the probability <span
+class="math inline">\(p_n\)</span> of finding the oscillator in energy
+state <span class="math inline">\(n\)</span> follows the Boltzmann
+distribution:</p>
+<p><span class="math display">\[
+p_n = {\exp\left(-\frac{E_n}{k_B T}\right)}{Z}^{-1} \tag{2}
+\]</span></p>
+<p>where <span class="math inline">\(k_B\)</span> is the Boltzmann
+constant and <span class="math inline">\(Z\)</span> is the canonical
+partition function:</p>
+<p><span class="math display">\[
+Z = \sum_{n=0}^{\infty} \exp\left(-\frac{E_n}{k_B T}\right) =
+\exp\left(-\frac{\hbar\omega_0}{2 k_B T}\right) \sum_{n=0}^{\infty}
+\exp\left(-\frac{n \hbar\omega_0}{k_B T}\right) \tag{3}
+\]</span></p>
+<h2 id="partition-function-and-average-total-energy">2. Partition
+function and average total energy</h2>
+<p>Recognizing the geometric series <span
+class="math display">\[\sum_{n=0}^{\infty} r^n = \frac{1}{1 -
+r}\]</span> with : <span class="math display">\[r =
+\exp\left(-\frac{\hbar\omega_0}{k_B T}\right) &lt; 1\]</span></p>
+<p><span class="math display">\[
+Z = {\exp\left(-\frac{\hbar\omega_0}{2 k_B T}\right)}\left({1 -
+\exp\left(-\frac{\hbar\omega_0}{k_B T}\right)}\right)^{-1} \tag{4}
+\]</span></p>
+<p>The average total energy <span class="math inline">\(\langle
+E_{\text{tot}} \rangle\)</span> is obtained by summing <span
+class="math inline">\(E_n p_n\)</span> over all states:</p>
+<p><span class="math display">\[
+\langle E_{\text{tot}} \rangle = \sum_{n=0}^{\infty} E_n p_n =
+\frac{1}{Z} \sum_{n=0}^{\infty} \left(n +
+\frac{1}{2}\right)\hbar\omega_0 \exp\left[-\left(n +
+\frac{1}{2}\right)\frac{\hbar\omega_0}{k_B T}\right] \tag{5}
+\]</span></p>
+<details>
+<summary>
+Show algebraic steps for evaluating the sum
+</summary>
+<p>Let <span class="math inline">\(x = \frac{\hbar\omega_0}{k_B
+T}\)</span>. Separating the zero-point energy term <span
+class="math inline">\(\frac{1}{2}\hbar\omega_0\)</span> gives</p>
+<p><span class="math display">\[
+\langle E_{\text{tot}} \rangle = \frac{1}{2}\hbar\omega_0 +
+\hbar\omega_0 \frac{\sum_{n=0}^{\infty} n e^{-nx}}{\sum_{n=0}^{\infty}
+e^{-nx}}
+\]</span></p>
+<p>Using the identity <span class="math inline">\(\sum_{n=0}^{\infty} n
+e^{-nx} = -\frac{d}{dx}\left(\sum_{n=0}^{\infty} e^{-nx}\right) =
+-\frac{d}{dx}\left(\frac{1}{1 - e^{-x}}\right) = \frac{e^{-x}}{(1 -
+e^{-x})^2}\)</span>, we find</p>
+<p><span class="math display">\[
+\frac{\sum_{n=0}^{\infty} n e^{-nx}}{\sum_{n=0}^{\infty} e^{-nx}} =
+\frac{e^{-x}}{(1 - e^{-x})^2} \cdot (1 - e^{-x}) = \frac{e^{-x}}{1 -
+e^{-x}} = \frac{1}{e^x - 1}
+\]</span></p>
+</details>
+<p>Substituting back <span class="math inline">\(x =
+\frac{\hbar\omega_0}{k_B T}\)</span> yields the average total
+energy:</p>
+<p><span class="math display">\[
+\langle E_{\text{tot}} \rangle = \frac{1}{2}\hbar\omega_0 +
+\frac{\hbar\omega_0}{\exp\left(\frac{\hbar\omega_0}{k_B T}\right) - 1}
+\tag{6}
+\]</span></p>
+<h2 id="average-thermal-energy">3. Average thermal energy</h2>
+<p>Subtracting the temperature-independent zero-point energy <span
+class="math inline">\(E_0 = \frac{1}{2}\hbar\omega_0\)</span> gives the
+average thermal energy <span class="math inline">\(\langle E
+\rangle\)</span>:</p>
+<div class="result">
+<p><span class="math display">\[
+\langle E \rangle = \langle E_{\text{tot}} \rangle -
+\frac{1}{2}\hbar\omega_0 =
+{\hbar\omega_0}\left({\exp\left(\frac{\hbar\omega_0}{k_B T}\right) -
+1}\right)^{-1} \tag{7}
+\]</span></p>
+</div>
+<h2 id="physical-interpretation">4. Physical interpretation</h2>
+<p>The thermal energy depends on the relative magnitudes of <span
+class="math inline">\(k_B T\)</span> and <span
+class="math inline">\(\hbar\omega_0\)</span>.</p>
+<p><strong>(i) High temperature:</strong> <span
+class="math inline">\(k_B T \gg \hbar\omega_0\)</span></p>
+<p>Using the first-order Taylor expansion <span
+class="math inline">\(\exp(x) \approx 1 + x\)</span> for small <span
+class="math inline">\(x = \hbar\omega_0 / k_B T\)</span>:</p>
+<p><span class="math display">\[
+\langle E \rangle =
+{\hbar\omega_0}\left({\exp\left(\frac{\hbar\omega_0}{k_B T}\right) -
+1}\right)^{-1} \approx {\hbar\omega_0}\left({1 +
+\frac{\hbar\omega_0}{k_B T} - 1}\right)^{-1)} = k_B T \tag{8}
+\]</span></p>
+<p>At high temperatures, the average thermal energy approaches the
+classical result <span class="math inline">\(k_B T\)</span>, in
+agreement with the equipartition theorem.</p>
+<p><strong>(ii) Low temperature:</strong> <span
+class="math inline">\(k_B T \ll \hbar\omega_0\)</span></p>
+<p>In this regime, <span class="math inline">\(\exp(\hbar\omega_0 / k_B
+T) \gg 1\)</span>, so the ground state dominates and the average thermal
+energy decays exponentially:</p>
+<p><span class="math display">\[
+\langle E \rangle \approx \hbar\omega_0
+\exp\left(-\frac{\hbar\omega_0}{k_B T}\right) \tag{9}
+\]</span></p>
+<footer>
+Transport in Materials • Course Notes
+</footer>
+</main>
+</body>
+</html>
