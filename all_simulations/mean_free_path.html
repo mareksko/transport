@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mean free path in a gas</title>
+<style>
+body{font:32px Arial,sans-serif;max-width:650px;margin:20px auto;padding:0 16px;color:#222}
+h2{font-size:42px}
+svg{width:100%;display:block;background:white}
+ .legend{text-align:center;margin:12px 0 24px;color:#555}
+.dot{display:inline-block;width:30px;height:30px;border:1.5px solid black;border-radius:50%;vertical-align:middle;margin:0 5px 0 15px}
+input{width:100%;margin:12px 0 0;accent-color:#444}
+.marks,.label,.buttons{display:flex;justify-content:space-between}
+.marks{font-size:24px;color:#555}
+.buttons{gap:12px;margin-top:20px}
+button{flex:1;padding:12px;border:1px solid #888;border-radius:8px;background:white;font:inherit;cursor:pointer}
+#release{background:#222;color:white}
+
+.dot.mobile{background:#eee}
+
+.dot.fixed{background:#999}
+
+
+.legend{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.label,.buttons{flex-wrap:wrap;gap:12px}
+button{min-width:0}
+@media(max-width:480px){.buttons{flex-direction:column}.marks{font-size:24px}}
+
+/* Fit the simulation to the visible browser height. */
+body {
+    box-sizing: border-box;
+    max-width: 682px;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+body > :not(svg) { flex-shrink: 0; }
+h2 { margin: 0; text-align: center; }
+svg { flex: 1 1 0; min-height: 120px; height: 0; }
+.legend, .buttons, input { margin: 0; }
+/* Allow scrolling on exceptionally short windows rather than clipping controls. */
+
+/* Additional controls used by the other simulations; lattice page unchanged. */
+body.simulation { background: white; }
+.simulation .label { align-items: baseline; }
+.simulation .legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.simulation .legend .dot { width: 18px; height: 18px; margin: 0; background: black; flex-shrink: 0; }
+.simulation .swatch { width: 30px; height: 16px; background: #ddd; display: inline-block; flex-shrink: 0; }
+.simulation #phase { text-align: center; color: #555; }
+.simulation #run, .simulation #pause.primary { background: #222; color: white; }
+.simulation button:disabled { opacity: .45; cursor: default; }
+@media (max-width: 480px) {
+  body.simulation { font-size: 24px; height: auto; min-height: 100dvh; }
+  .simulation h2 { font-size: 32px; }
+  .simulation svg { flex: 1 0 auto; height: auto; }
+}
+
+</style>
+<link rel="stylesheet" href="common_formatting.css">
+<style>
+/* Gas simulation: square canvas and compact readouts. */
+* {box-sizing:border-box}
+body.simulation {height:100vh;height:100dvh;min-height:0;max-width:970px;gap:6px; padding:8px 16px;}
+h2 {font-size:clamp(24px,3.8vw,38px);line-height:1.12;}
+body.simulation > .gas-stage {flex:1 1 0;min-height:0;min-width:0;width:100%;display:flex;align-items:center;justify-content:center;container-type:size;}
+.gas-assembly {--meter-width:82px;--meter-gap:12px;--side:min(100cqh,calc(100cqw - var(--meter-width) - var(--meter-gap)));width:calc(var(--side) + var(--meter-width) + var(--meter-gap));height:var(--side);display:flex;gap:var(--meter-gap);align-items:stretch;}
+canvas {display:block;flex:none;width:var(--side);height:var(--side);aspect-ratio:1;border:20px solid #999999;background:white;}
+.path-meter {position:relative;flex:0 0 var(--meter-width);min-width:0;display:flex;justify-content:center;align-items:center;}
+.meter-track {position:absolute;top:20px;bottom:20px;width:30px;border-bottom:2px solid #444;}
+.meter-bar {position:absolute;bottom:0;left:0;width:100%;height:0;background:#be2929;transition:height .12s linear;}
+.meter-label {position:absolute;top:0;left:0;right:0;text-align:center;font-size:22px;font-weight:600;line-height:1;background:white;padding:0 0 4px;}
+.meter-overflow {position:absolute;top:28px;left:0;right:0;text-align:center;font-size:12px;font-weight:600;background:white;color:#555;}
+@media(max-width:480px){.gas-assembly{--meter-width:48px;--meter-gap:6px}.meter-track{width:22px}.meter-label{font-size:18px}}
+.controls {display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;}
+.control .label {font-size:clamp(16px,2.6vw,24px);font-weight:600;align-items:baseline;gap:4px;}
+input[type=range] {width:100%;margin:4px 0 0;}
+.stats {display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;border-top:1px solid #aaa;padding-top:5px;}
+.stat {font-size:clamp(13px,2.2vw,18px);line-height:1.25;}
+.value {display:block;font-size:clamp(20px,3.5vw,29px);font-weight:600;font-variant-numeric:tabular-nums;}
+.buttons {align-items:center;gap:12px;}
+button {font-size:22px;padding:5px 16px;}
+#toggle {background:#222;color:white;}
+.legend {font-size:17px;line-height:1.15;margin:0;gap:6px;}
+.simulation .legend .dot {background:#be2929;border-color:#8f1818;width:16px;height:16px;}
+.note {font-size:14px;line-height:1.35;color:#555;margin:0;}
+@media(max-width:480px){.buttons{flex-direction:row}.controls{gap:8px}.stat{font-size:12px}}
+@media(max-height:680px){h2{font-size:26px}.control .label{font-size:17px}.stat{font-size:13px}.value{font-size:20px}button{font-size:17px;padding:3px 10px}.legend{font-size:14px}.note{font-size:12px}body.simulation{gap:4px;padding:5px 12px}}
+</style>
+</head>
+<body class="simulation">
+<h2>Mean free path in a gas</h2>
+<div class="gas-stage"><div class="gas-assembly"><canvas id="gas" width="1900" height="1900" aria-label="Animated atoms undergoing elastic collisions in a square container"></canvas>
+<div class="path-meter" role="img" aria-label="Running mean free path on the same length scale as the square container"><div class="meter-track"><div class="meter-bar" id="meterBar"></div></div><div class="meter-label">λ</div><div class="meter-overflow" id="meterOverflow"></div></div></div></div>
+<div class="buttons">
+  <button id="toggle" type="button">Start</button>
+  <button id="reset" type="button">Reset</button>
+  </div>
+<div class="legend"><span class="dot"></span> Tracked atom and recent free flights</div>
+<div class="controls">
+  <div class="control">
+    <label class="label" for="temperature">Temperature <span id="temperatureValue">300 K</span></label>
+    <input id="temperature" type="range" min="100" max="900" step="25" value="300">
+  </div>
+  <div class="control">
+    <label class="label" for="density">Relative density <span id="densityValue">2.0×</span></label>
+    <input id="density" type="range" min="20" max="240" step="10" value="80">
+  </div>
+</div>
+<div class="stats">
+  <div class="stat">Mean free path <span class="value" id="mfp">—</span><span>atomic diameters</span></div>
+  <div class="stat">Mean speed <span class="value" id="speed">—</span><span>diameters/s (simulation)</span></div>
+  <div class="stat">Atom–atom collisions <span class="value" id="collisionCount">0</span><span>since last adjustment</span></div>
+</div>
+<p class="note">2D hard-disk model. Mean free path = total distance traveled / (2 × atom–atom collisions). Wall collisions are excluded. The bar uses the same spatial scale as the container.</p>
+<script>
+"use strict";
+const W=950,H=950,R=11,D=2*R, DT=1/480;
+const canvas=document.getElementById("gas"), ctx=canvas.getContext("2d");
+const temp=document.getElementById("temperature"), density=document.getElementById("density");
+const toggle=document.getElementById("toggle"), reset=document.getElementById("reset");
+const el=id=>document.getElementById(id);
+let atoms=[], running=false, last=null, accumulator=0, elapsed=0, distance=0, pairCount=0;
+let currentPath=[], completedPaths=[], lastReport=0;
+let requestedT=+temp.value;
+const rnd=(a,b)=>a+(b-a)*Math.random();
+function gaussian(){return Math.sqrt(-2*Math.log(Math.max(1e-12,Math.random())))*Math.cos(2*Math.PI*Math.random());}
+function startVelocity(T){const s=78*Math.sqrt(T/300);return [s*gaussian(),s*gaussian()];}
+function addAtom(){
+  for(let tries=0;tries<10000;tries++){
+    const x=rnd(R,W-R),y=rnd(R,H-R);
+    if(atoms.some(p=>(x-p.x)**2+(y-p.y)**2<(D+0.2)**2))continue;
+    const [vx,vy]=startVelocity(requestedT);
+    atoms.push({x,y,vx,vy});return true;
+  }
+  return false;
+}
+function setKineticTemperature(){
+  const squared=atoms.reduce((s,p)=>s+p.vx*p.vx+p.vy*p.vy,0)/atoms.length;
+  const factor=Math.sqrt((2*78*78*requestedT/300)/squared);
+  for(const p of atoms){p.vx*=factor;p.vy*=factor;}
+}
+function restartMeasurements(){
+  elapsed=0;distance=0;pairCount=0;completedPaths=[];lastReport=0;
+  currentPath=atoms.length?[[atoms[0].x,atoms[0].y]]:[];
+  updateStats();
+}
+function syncControls(){
+  el("temperatureValue").textContent=requestedT+" K";
+  el("densityValue").textContent=(atoms.length/40).toFixed(2).replace(/0$/,"")+"×";
+}
+function init(){
+  atoms=[];requestedT=+temp.value;
+  while(atoms.length<+density.value){if(!addAtom())break;}
+  setKineticTemperature();syncControls();restartMeasurements();
+}
+function setRunning(state){
+  running=state;toggle.textContent=state?"Pause":"Start";last=null;accumulator=0;
+}
+function recordPoint(){
+  if(!atoms.length)return;
+  const p=atoms[0], q=currentPath[currentPath.length-1];
+  if(!q||Math.hypot(p.x-q[0],p.y-q[1])>0.01)currentPath.push([p.x,p.y]);
+}
+function trackedCollision(){
+  recordPoint();
+  if(currentPath.length>1){completedPaths.push(currentPath);if(completedPaths.length>7)completedPaths.shift();}
+  currentPath=[[atoms[0].x,atoms[0].y]];
+}
+function step(dt){
+  // Free motion followed by hard-wall reflection and equal-mass elastic pair collisions.
+  for(let i=0;i<atoms.length;i++){
+    const p=atoms[i];
+    distance+=Math.hypot(p.vx,p.vy)*dt;
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    let hit=false;
+    if(p.x<R){p.x=2*R-p.x;p.vx=Math.abs(p.vx);hit=true;}
+    else if(p.x>W-R){p.x=2*(W-R)-p.x;p.vx=-Math.abs(p.vx);hit=true;}
+    if(p.y<R){p.y=2*R-p.y;p.vy=Math.abs(p.vy);hit=true;}
+    else if(p.y>H-R){p.y=2*(H-R)-p.y;p.vy=-Math.abs(p.vy);hit=true;}
+    if(i===0 && hit)recordPoint();
+  }
+  for(let i=0;i<atoms.length;i++){
+    const a=atoms[i];
+    for(let j=i+1;j<atoms.length;j++){
+      const b=atoms[j],dx=b.x-a.x,dy=b.y-a.y,dd=dx*dx+dy*dy;
+      if(dd>=D*D)continue;
+      const dist=Math.sqrt(dd),nx=dist>1e-9?dx/dist:1,ny=dist>1e-9?dy/dist:0;
+      const overlap=(D-dist)/2;
+      a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;
+      const vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+      if(vn<0){
+        a.vx+=vn*nx;a.vy+=vn*ny;
+        b.vx-=vn*nx;b.vy-=vn*ny;
+        pairCount++;
+        if(i===0||j===0)trackedCollision();
+      }
+    }
+  }
+  for(const p of atoms){
+    if(p.x<R){p.x=R;p.vx=Math.abs(p.vx);}
+    if(p.x>W-R){p.x=W-R;p.vx=-Math.abs(p.vx);}
+    if(p.y<R){p.y=R;p.vy=Math.abs(p.vy);}
+    if(p.y>H-R){p.y=H-R;p.vy=-Math.abs(p.vy);}
+  }
+  elapsed+=dt;
+}
+function drawPath(path,end){
+  if(!path.length)return;
+  ctx.beginPath();ctx.moveTo(...path[0]);
+  for(let i=1;i<path.length;i++)ctx.lineTo(...path[i]);
+  if(end)ctx.lineTo(end.x,end.y);
+  ctx.stroke();
+}
+function draw(){
+  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.lineWidth=1.5;ctx.lineCap="round";ctx.lineJoin="round";
+  completedPaths.forEach((path,i)=>{
+    ctx.strokeStyle="rgba(190,41,41,"+(0.18+0.62*(i+1)/completedPaths.length)+")";
+    drawPath(path);
+    const [x,y]=path[path.length-1];ctx.fillStyle="#be2929";ctx.beginPath();ctx.arc(x,y,2.1,0,2*Math.PI);ctx.fill();
+  });
+  ctx.strokeStyle="#be2929";drawPath(currentPath,atoms[0]);
+  for(let i=atoms.length-1;i>=0;i--){
+    const p=atoms[i];ctx.beginPath();ctx.arc(p.x,p.y,R,0,2*Math.PI);
+    ctx.fillStyle=i===0?"#be2929":"#fff";ctx.fill();
+    ctx.lineWidth=i===0?1.7:1.25;ctx.strokeStyle=i===0?"#8f1818":"#202020";ctx.stroke();
+  }
+}
+function updateStats(){
+  const meanDistance=pairCount>=6?distance/(2*pairCount):0;
+  el("mfp").textContent=pairCount>=6?(meanDistance/D).toFixed(1):"—";
+  el("meterBar").style.height=Math.min(100,100*meanDistance/H)+"%";
+  el("meterOverflow").textContent=meanDistance>H?"Above scale":"";
+  el("collisionCount").textContent=pairCount.toLocaleString();
+  el("speed").textContent=(atoms.reduce((sum,p)=>sum+Math.hypot(p.vx,p.vy),0)/atoms.length/D).toFixed(1);
+}
+temp.addEventListener("input",()=>{
+  requestedT=+temp.value;setKineticTemperature();syncControls();restartMeasurements();
+});
+density.addEventListener("input",()=>{
+  const n=+density.value;
+  if(n<atoms.length)atoms.length=n;
+  else while(atoms.length<n){if(!addAtom())break;}
+  setKineticTemperature();syncControls();restartMeasurements();draw();
+});
+toggle.addEventListener("click",()=>setRunning(!running));
+reset.addEventListener("click",()=>{setRunning(false);init();draw();});
+function frame(t){
+  if(running){
+    if(last!==null)accumulator+=Math.min((t-last)/1000,0.05);
+    last=t;
+    while(accumulator>=DT){step(DT);accumulator-=DT;}
+    if(elapsed-lastReport>=0.15){updateStats();lastReport=elapsed;}
+  }
+  draw();requestAnimationFrame(frame);
+}
+init();draw();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
